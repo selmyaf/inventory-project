@@ -19,14 +19,13 @@ export default function ProdukPage() {
     id_kategori: "",
     nama_produk: "",
     kode_produk: "",
-    foto_produk: [], // file baru
-    foto_produk_lama: [], // foto lama saat edit
+    foto_produk: [], 
+    foto_produk_lama: [], 
   });
 
   const tableRef = useRef(null);
   const dataTableRef = useRef(null);
 
-  // Fetch data produk dan kategori
   useEffect(() => {
     fetchProduk();
     fetchKategori();
@@ -50,7 +49,6 @@ export default function ProdukPage() {
     }
   };
 
-  // Handle file input
   const handleFileChange = (e) => {
     setFormData({
       ...formData,
@@ -66,7 +64,6 @@ export default function ProdukPage() {
     fd.append("nama_produk", formData.nama_produk);
     fd.append("kode_produk", formData.kode_produk);
 
-    // Tambahkan foto baru jika ada
     if (formData.foto_produk.length > 0) {
       for (let i = 0; i < formData.foto_produk.length; i++) {
         fd.append("foto_produk", formData.foto_produk[i]);
@@ -88,7 +85,6 @@ export default function ProdukPage() {
         });
       }
 
-      // Reset form
       setFormData({
         id_kategori: "",
         nama_produk: "",
@@ -106,13 +102,12 @@ export default function ProdukPage() {
     }
   };
 
-  // Handle edit
   const handleEdit = (item) => {
     setFormData({
       id_kategori: item.id_kategori,
       nama_produk: item.nama_produk,
       kode_produk: item.kode_produk,
-      foto_produk: [], // file baru
+      foto_produk: [], 
       foto_produk_lama: item.foto_produk ? item.foto_produk.split(",") : [], // preview lama
     });
     setIsEdit(true);
@@ -120,7 +115,6 @@ export default function ProdukPage() {
     setModalIsOpen(true);
   };
 
-  // Handle delete
   const handleDelete = async (id) => {
     if (confirm("Yakin mau hapus produk ini?")) {
       try {
@@ -133,7 +127,6 @@ export default function ProdukPage() {
     }
   };
 
-  // Initialize DataTable
   useEffect(() => {
     if (produk.length && tableRef.current) {
       if (dataTableRef.current) dataTableRef.current.destroy();
@@ -169,14 +162,12 @@ export default function ProdukPage() {
         ],
       });
 
-      // Edit button
       $(tableRef.current).on("click", ".edit-btn", function () {
         const id = $(this).data("id");
         const item = produk.find((p) => p.id_produk === id);
         handleEdit(item);
       });
 
-      // Delete button
       $(tableRef.current).on("click", ".delete-btn", function () {
         const id = $(this).data("id");
         handleDelete(id);
@@ -186,7 +177,6 @@ export default function ProdukPage() {
 
   return (
     <div className="p-6">
-      {/* Judul + tombol */}
       <div className="flex flex-col items-center gap-3 mb-6">
         <h2 className="title-kategori">Data Produk</h2>
         <button onClick={() => setModalIsOpen(true)} className="btn-tambah">
@@ -194,7 +184,6 @@ export default function ProdukPage() {
         </button>
       </div>
 
-      {/* Modal */}
       <Modal
         isOpen={modalIsOpen}
         onRequestClose={() => setModalIsOpen(false)}
@@ -206,7 +195,7 @@ export default function ProdukPage() {
         </h3>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-6 items-center">
-          {/* Select Kategori */}
+      
           <div className="flex flex-col w-96">
             <label className="mb-1 text-sm font-semibold text-black">Kategori</label>
             <select
@@ -224,7 +213,6 @@ export default function ProdukPage() {
             </select>
           </div>
 
-          {/* Nama Produk */}
           <div className="flex flex-col w-96">
             <label className="mb-1 text-sm font-semibold text-black">Nama Produk</label>
             <input
@@ -236,7 +224,6 @@ export default function ProdukPage() {
             />
           </div>
 
-          {/* Kode Produk */}
           <div className="flex flex-col w-96">
             <label className="mb-1 text-sm font-semibold text-black">Kode Produk</label>
             <input
@@ -248,7 +235,6 @@ export default function ProdukPage() {
             />
           </div>
 
-          {/* File Upload */}
           <div className="flex flex-col w-96">
             <label className="mb-1 text-sm font-semibold text-black">Pilih File</label>
             <label className="border-2 border-green-600 bg-green-600 text-white font-semibold text-sm px-4 py-3 h-6 rounded-md text-center cursor-pointer w-30">
@@ -256,7 +242,6 @@ export default function ProdukPage() {
               <input type="file" multiple onChange={handleFileChange} className="hidden" />
             </label>
 
-            {/* Preview foto baru */}
             {formData.foto_produk.length > 0 && (
               <div className="flex gap-2 mt-2 flex-wrap">
                 {formData.foto_produk.map((file, idx) => (
@@ -271,7 +256,6 @@ export default function ProdukPage() {
             )}
           </div>
 
-          {/* Preview foto lama saat edit */}
           {isEdit && formData.foto_produk_lama.length > 0 && (
             <div className="flex gap-2 mt-2 flex-wrap">
               {formData.foto_produk_lama.map((f, idx) => (
@@ -285,7 +269,6 @@ export default function ProdukPage() {
             </div>
           )}
 
-          {/* Tombol */}
           <div className="flex gap-4 mt-6 justify-center">
             <button
               type="submit"
@@ -315,7 +298,6 @@ export default function ProdukPage() {
         </form>
       </Modal>
 
-      {/* DataTable */}
       <div className="flex justify-center mt-4">
         <div className="overflow-x-auto w-full max-w-5xl px-4">
           <table ref={tableRef} className="display w-full"></table>

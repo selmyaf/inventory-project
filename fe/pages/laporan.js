@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable"; // <-- pastikan ini di atas
+import autoTable from "jspdf-autotable"; 
 import $ from "jquery";
 import "datatables.net-dt";
 
@@ -24,7 +24,7 @@ export default function LaporanPage() {
 };
 
 
-  // Export Excel
+
   const exportExcel = () => {
     if (!produk.length) return alert("Data masih kosong!");
     const worksheet = XLSX.utils.json_to_sheet(
@@ -64,7 +64,6 @@ const exportPDF = () => {
   doc.save("laporan_produk.pdf");
 };
 
-  // Inisialisasi DataTable
   useEffect(() => {
     if (dataTableRef.current) {
       dataTableRef.current.clear().rows.add(produk).draw();
@@ -93,11 +92,7 @@ const exportPDF = () => {
     <i className="fas fa-file-pdf"></i> Download PDF
   </button>
 </div>
-
-
-      
-
-      <div className="flex justify-center mt-3">
+<div className="flex justify-center mt-3">
   <div className="overflow-x-auto w-full max-w-4xl px-4">
     <table
       ref={tableRef}

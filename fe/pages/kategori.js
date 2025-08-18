@@ -51,7 +51,6 @@ export default function KategoriPage() {
       ],
     });
 
-    // Edit button
     $(tableRef.current).on("click", ".edit-btn", function () {
       const id = $(this).data("id");
       const nama = $(this).data("nama");
@@ -60,7 +59,6 @@ export default function KategoriPage() {
       setModalOpen(true);
     });
 
-    // Delete button
     $(tableRef.current).on("click", ".delete-btn", async function () {
       const id = $(this).data("id");
       if (confirm("Yakin mau hapus kategori ini?")) {
@@ -99,18 +97,15 @@ export default function KategoriPage() {
   };
 
   return (
-    <div className="container mx-auto px-6 py-6">
-      {/* Judul tengah */}
+    <div className="container mx-auto px-6 py-6 mt-[100px]">
       <h2 className="title-kategori">Data Kategori</h2>
 
-      {/* Tombol tambah kategori di tengah */}
       <div className="flex justify-center mb-4">
         <button onClick={() => setModalOpen(true)} className="btn-tambah">
           <i className="fas fa-plus"></i> Tambah Kategori
         </button>
       </div>
 
-      {/* Modal */}
       <Modal
         isOpen={modalOpen}
         onRequestClose={() => {
@@ -138,7 +133,6 @@ export default function KategoriPage() {
           </div>
 
           <div className="flex gap-4 mt-6 justify-center">
-            {/* Tombol Tambah/Update */}
             <button
               type="submit"
               className="border-2 border-red-700 bg-red-700 text-white font-semibold text-sm px-6 py-5 h-8 rounded-md cursor-pointer w-32 text-center"
@@ -146,7 +140,6 @@ export default function KategoriPage() {
               {editId ? "Update" : "Tambah"}
             </button>
 
-            {/* Tombol Batal */}
             <button
               type="button"
               onClick={() => {
@@ -162,7 +155,6 @@ export default function KategoriPage() {
         </form>
       </Modal>
 
-      {/* Tabel */}
       <div className="flex justify-center mt-3">
         <div className="overflow-x-auto w-full max-w-4xl px-4">
           <table

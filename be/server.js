@@ -1,3 +1,5 @@
+
+
 const express = require("express");
 const mysql = require("mysql");
 const cors = require("cors");
@@ -5,10 +7,9 @@ const bodyParser = require("body-parser");
 const multer = require("multer");
 const path = require("path");
 
-// Konfigurasi upload
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/"); // folder uploads di backend
+    cb(null, "uploads/");
   },
   filename: (req, file, cb) => {
     cb(null, Date.now() + path.extname(file.originalname));
@@ -20,7 +21,6 @@ const app = express();
 app.use(cors());
 app.use(bodyParser.json());
 
-// Koneksi MySQL
 const db = mysql.createConnection({
   host: "localhost",
   user: "root",      
@@ -35,6 +35,44 @@ db.connect((err) => {
 });
 
 app.use("/uploads", express.static("uploads"));
+
+app.post("/register", (req, res) => {
+  const { username, password } = req.body;
+
+
+  if (!username || !password) {
+    return res.status(400).json({ success: false, message: "Username dan password wajib diisi" });
+  }
+
+  const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
+  if (!passwordRegex.test(password)) {
+    return res.status(400).json({
+      success: false,
+      message: "Password minimal 6 karakter dan harus mengandung huruf & angka"
+    });
+  }
+
+  const cekUser = "SELECT * FROM tbl_user WHERE nama_user = ?";
+  db.query(cekUser, [username], (err, results) => {
+    if (err) return res.status(500).json({ success: false, message: err.message });
+    if (results.length > 0) {
+      return res.status(400).json({ success: false, message: "Username sudah digunakan" });
+    }
+
+
+    const sql = "INSERT INTO tbl_user (nama_user, password) VALUES (?, ?)";
+    db.query(sql, [username, password], (err2, result) => {
+      if (err2) return res.status(500).json({ success: false, message: err2.message });
+
+      res.json({
+        success: true,
+        message: "Registrasi berhasil",
+        user: { id: result.insertId, username }
+      });
+    });
+  });
+});
+
 
 app.post("/login", (req, res) => {
   const { username, password } = req.body;
@@ -63,12 +101,27 @@ app.get("/kategori", (req, res) => {
 
 app.post("/kategori", (req, res) => {
   const { nama_kategori } = req.body;
-  const sql = "INSERT INTO tbl_kategori (nama_kategori) VALUES (?)";
-  db.query(sql, [nama_kategori], (err) => {
-    if (err) return res.status(500).send(err);
-    res.json({ success: true, message: "Kategori berhasil ditambahkan" });
+
+  if (!nama_kategori || !nama_kategori.trim()) {
+    return res.status(400).json({ success: false, message: "Nama kategori wajib diisi" });
+  }
+
+  const cekKategori = "SELECT * FROM tbl_kategori WHERE nama_kategori = ?";
+  db.query(cekKategori, [nama_kategori.trim()], (err, results) => {
+    if (err) return res.status(500).json({ success: false, message: err.message });
+
+    if (results.length > 0) {
+      return res.status(400).json({ success: false, message: "Kategori sudah ada" });
+    }
+
+    const sql = "INSERT INTO tbl_kategori (nama_kategori) VALUES (?)";
+    db.query(sql, [nama_kategori.trim()], (err2) => {
+      if (err2) return res.status(500).json({ success: false, message: err2.message });
+      res.json({ success: true, message: "Kategori berhasil ditambahkan" });
+    });
   });
 });
+
 
 app.put("/kategori/:id", (req, res) => {
   const { id } = req.params;
@@ -102,8 +155,12 @@ app.get("/produk", (req, res) => {
 });
 
 
-app.post("/produk", upload.array("foto_produk", 3), (req, res) => {
+app.post("/produk", upload.array("foto_produk", 10), (req, res) => {
   const { id_kategori, nama_produk, kode_produk } = req.body;
+
+  console.log("=== DEBUG UPLOAD PRODUK ===");
+  console.log("Body:", req.body);
+  console.log("Files:", req.files);   // <--- penting, biar keliatan object tiap file
 
   if (!req.files || req.files.length < 3) {
     return res.status(400).json({ 
@@ -113,6 +170,8 @@ app.post("/produk", upload.array("foto_produk", 3), (req, res) => {
   }
 
   const foto = req.files.map(f => f.filename).join(",");
+  console.log("Foto string yang mau disimpan:", foto);
+
   const tgl_register = new Date();
 
   const sqlProduk = `
@@ -128,7 +187,7 @@ app.post("/produk", upload.array("foto_produk", 3), (req, res) => {
 });
 
 
-app.put("/produk/:id", upload.array("foto_produk", 3), (req, res) => {
+app.put("/produk/:id", upload.array("foto_produk", 10), (req, res) => {
   const { id } = req.params;
   const { id_kategori, nama_produk, kode_produk } = req.body;
 
@@ -216,4 +275,5 @@ app.get("/produk-laporan", (req, res) => {
     res.json(results);
   });
 });
+
 
